@@ -20,7 +20,22 @@ CLAUSES = [
 
 def build_review() -> str:
     """Join the grievances into one line, ending with a full stop."""
+    for clause in CLAUSES:
+        if not clause.strip():
+            raise ValueError("a grievance clause is blank")
+        if clause.endswith((".", "!", "?")):
+            raise ValueError(f"clause already ends with punctuation: {clause!r}")
     return ". ".join(CLAUSES) + "."
+
+
+def check_timing(line: str) -> str:
+    """Comic timing: three beats, each clause short, the last one longest."""
+    parts = line.rstrip(".").split(". ")
+    if len(parts) != len(CLAUSES):
+        raise ValueError("review does not have one beat per grievance")
+    if len(parts[-1]) < len(parts[0]):
+        raise ValueError("the punchline clause must land last and longest")
+    return line
 
 
 def check_length(line: str) -> str:
@@ -36,10 +51,11 @@ def check_length(line: str) -> str:
 
 
 def main() -> None:
-    line = check_length(build_review())
+    line = check_length(check_timing(build_review()))
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as handle:
         handle.write(line)
+    print(f"wrote {len(line)}-character review to /output/entry.txt")
 
 
 if __name__ == "__main__":
